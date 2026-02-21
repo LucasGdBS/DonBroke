@@ -1,7 +1,8 @@
 from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain_core.messages import SystemMessage, HumanMessage
+from models.generic_model import GenericModel
 
-class Gemini:
+class Gemini(GenericModel):
     def __init__(self, system_prompt=None, api_key=str):
         self.model = ChatGoogleGenerativeAI(
             model="gemini-3-flash-preview", 
@@ -30,9 +31,9 @@ class Gemini:
 
         return response.content
     
-    def fix_code(self, static_site_url, code, error):
+    def fix_code(self, code, error, context):
         # TODO: improve this prompt to be more specific and guide the model to fix the code based on the error and the static site content
-        prompt = f'The code is:\n{code}\n\nThe static site is located at: {static_site_url}\n\nPlease fix the code to solve this error: {error}'
+        prompt = f'The code is:\n{code}\n\nThe static soup: {context}\n\nPlease fix the code to solve this error: {error}'
 
         return self.generate_response(prompt)
         
