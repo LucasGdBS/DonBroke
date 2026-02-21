@@ -3,5 +3,11 @@ name = "donbreak"
 version = "0.1.0"
 description = "Add your description here"
 readme = "README.md"
-requires-python = ">=3.14"
-dependencies = []
+requires-python = ">=3.12"
+dependencies = [
+    "beautifulsoup4>=4.14.3",
+    "langchain>=1.2.10",
+    "langchain-google-genai>=4.2.1",
+    "python-decouple>=3.8",
+    "requests>=2.32.5",
+]
