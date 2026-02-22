@@ -1,7 +1,7 @@
 [project]
-name = "donbreak"
+name = "donbroke"
 version = "0.1.0"
-description = "Add your description here"
+description = "A decorator thats fixes your code if it breakes"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
