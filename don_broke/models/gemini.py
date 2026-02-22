@@ -5,7 +5,7 @@ from models.generic_model import GenericModel
 class Gemini(GenericModel):
     def __init__(self, system_prompt=None, api_key=str):
         self.model = ChatGoogleGenerativeAI(
-            model="gemini-3-flash-preview", 
+            model="gemini-2.5-flash", 
             temperature=0.7, 
             max_output_tokens=4096, 
             api_key=api_key

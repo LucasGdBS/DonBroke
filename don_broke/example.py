@@ -9,7 +9,7 @@ donbroke = Donbroke(
     model=gemini
 )
 
-@donbroke
+@donbroke(override=True)
 def extract_price(soup):
     return soup.select_one(".price").text.strip()
 
