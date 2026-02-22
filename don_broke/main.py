@@ -2,6 +2,7 @@ from functools import wraps
 import traceback
 import inspect
 from models.generic_model import GenericModel
+import ast
 
 SYSTEM_PROMPT = """
 You are a Python function repair engine.
@@ -44,6 +45,39 @@ class Donbroke:
         # TODO: implement more robust code validation
         pass
 
+    def __replace_function_in_file(self, file_path: str, new_function_code: str, function_name: str):
+        with open(file_path, "r", encoding="utf-8") as f:
+            original_code = f.read()
+        
+        tree = ast.parse(original_code)
+
+        new_tree = ast.parse(new_function_code)
+        new_func_node = None
+
+        for node in new_tree.body:
+            if isinstance(node, ast.FunctionDef) and node.name == function_name:
+                new_func_node = node
+                break
+        
+        if new_func_node is None:
+            raise ValueError(f"New function code does not contain a function named {function_name}")
+
+        class FunctionReplacer(ast.NodeTransformer):
+            def visit_FunctionDef(self, node):
+                if node.name == function_name:
+                    return new_func_node
+                return node
+        
+        tree = FunctionReplacer().visit(tree)
+        ast.fix_missing_locations(tree)
+
+        updated_code = ast.unparse(tree)
+
+        with open(file_path, "w", encoding="utf-8") as f:
+            f.write(updated_code)
+        
+        return True
+
     def __extract_code(self, text: str) -> str:
         # Remove markdown fences se existirem
         if "```" in text:
@@ -70,7 +104,7 @@ class Donbroke:
             while attempts < self.max_retries:
                 try:
                     return func(*args, **kwargs)
-                except Exception as e:
+                except Exception:
                     attempts += 1
 
                     if attempts >= self.max_retries:
