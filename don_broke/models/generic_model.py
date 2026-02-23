@@ -2,7 +2,7 @@ from abc import abstractmethod, ABC
 
 class GenericModel(ABC):
 
-    def __init__(self, system_prompt=None, api_key=str):
+    def __init__(self, system_prompt=None, api_key=str, model_name="gemini-2.5-flash"):
         pass
 
     @abstractmethod

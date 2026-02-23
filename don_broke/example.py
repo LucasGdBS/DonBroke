@@ -1,5 +1,5 @@
 from settings import Settings
-from main import Donbroke
+from donbroke import Donbroke
 from models.gemini import Gemini
 from bs4 import BeautifulSoup
 
@@ -24,4 +24,4 @@ html = """
 
 soup = BeautifulSoup(html, "html.parser")
 
-print(extract_price(soup))
+print(f"The result is: {extract_price(soup)}")
