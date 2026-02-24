@@ -1,52 +1,69 @@
 # DonBroke 🔧
 
-*Um decorator que corrige automaticamente suas funções de webscraping Python quando elas falham, usando Inteligência Artificial*
+*Um decorator inteligente que corrige automaticamente suas funções Python quando elas falham, usando Inteligência Artificial*
+
+[![Python 3.12+](https://img.shields.io/badge/python-3.12+-blue.svg)](https://www.python.org/downloads/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
 ## 📝 O que ele faz
 
-DonBroke é uma biblioteca Python especializada em **webscraping** que funciona como um "mecânico automático" para suas funções de extração de dados. Quando uma função decorada com `@donbroke` falha durante a execução, a biblioteca automaticamente:
+DonBroke é uma biblioteca Python avançada que funciona como um "mecânico automático inteligente" para suas funções. Quando uma função decorada falha durante a execução, a biblioteca automaticamente:
 
-1. 🔍 Captura o erro e o contexto da falha
-2. 🤖 Envia para um modelo de IA (Gemini) para análise e correção  
-3. ✅ Gera uma versão corrigida da função
-4. 🧪 Valida e testa a nova versão
-5. ⚡ Executa a função corrigida automaticamente
-6. 💾 Opcionalmente, atualiza o arquivo fonte com a versão corrigida
+1. 🔍 **Analisa o erro** e captura o contexto completo da falha
+2. 🤖 **Consulta IA especializada** (Gemini) para diagnóstico e correção
+3. ✅ **Gera código corrigido** baseado na análise do erro e contexto
+4. 🧪 **Valida e testa** rigorosamente a nova implementação
+5. ⚡ **Executa automaticamente** a versão corrigida
+6. 💾 **Atualiza o código fonte** (opcional) com a versão melhorada
 
-## 🛠 Como funciona
+## 🛠 Arquitetura e Funcionamento
 
-A biblioteca utiliza um padrão de **decorator** que monitora a execução das funções de webscraping. Quando um erro é detectado:
+### Design Pattern: Decorator + Strategy + Observer
 
-1. **Coleta de contexto**: Captura código fonte, stack trace e o HTML (soup) processado
-2. **Análise por IA**: Envia informações para o modelo Gemini incluindo a estrutura HTML
-3. **Geração de código**: IA gera versão corrigida baseada no erro e estrutura do site
-4. **Validação**: Verifica sintaxe e executa testes básicos com o soup
-5. **Aplicação**: Substitui a função defeituosa pela versão corrigida
-6. **Retry**: Repete o processo até 5 vezes se necessário
+```python
+@donbroke(override=True)  # Decorator principal
+def extract_data(soup):   # Função monitorada
+    return soup.select_one(".data").text.strip()
+```
 
-### 🚨 Requisitos Importantes
+### Fluxo de Execução Inteligente
 
-- **Parâmetro obrigatório**: Sua função **deve** receber um parâmetro `soup` (objeto BeautifulSoup com o HTML)
-- **Sites estáticos apenas**: Funciona apenas com sites que **não utilizam JavaScript** para renderização (não funciona com SPAs)
-- **HTML pré-processado**: O HTML deve estar já carregado e parseado pelo BeautifulSoup
+1. **Monitoramento Contínuo**: O decorator monitora cada execução
+2. **Captura Inteligente**: Em caso de erro, coleta:
+   - Stack trace completo
+   - Código fonte original
+   - Contexto de execução (HTML/dados)
+   - Metadados da função
+3. **Análise por IA**: Modelo avançado analisa o problema e gera solução
+4. **Validação Multicamada**:
+   - Validação de sintaxe AST
+   - Testes de execução
+   - Verificação de compatibilidade
+5. **Aplicação Segura**: Substitui a implementação com fallback garantido
 
-## 🚀 Boilerplate Mínimo
+## 🚀 Instalação e Configuração
 
-Para usar o DonBroke, você precisa apenas de **um decorator**:
+### Instalação
+```bash
+pip install donbroke
+```
 
+### Configuração Mínima
 ```python
 from donbroke import Donbroke
 from models.gemini import Gemini
 
-# Configuração (apenas uma vez)
-gemini = Gemini(api_key="sua_api_key_aqui")
-donbroke = Donbroke(model=gemini)
+# Setup do modelo IA
+gemini = Gemini(
+    api_key="sua_google_api_key",
+    model_name="gemini-2.5-flash-lite"
+)
 
-# Use em qualquer função de webscraping
-@donbroke()
-def sua_funcao(soup):  # soup é OBRIGATÓRIO!
-    # seu código de extração aqui
-    return resultado
+# Criação do decorator inteligente
+donbroke = Donbroke(
+    model=gemini,
+    max_retries=5  # Tentativas de correção
+)
 ```
 
 ### Exemplo Prático
