@@ -3,7 +3,6 @@
 *Um decorator inteligente que corrige automaticamente suas funções Python quando elas falham, usando Inteligência Artificial*
 
 [![Python 3.12+](https://img.shields.io/badge/python-3.12+-blue.svg)](https://www.python.org/downloads/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
 ## 📝 O que ele faz
 
@@ -41,14 +40,10 @@ def extract_data(soup):   # Função monitorada
    - Verificação de compatibilidade
 5. **Aplicação Segura**: Substitui a implementação com fallback garantido
 
-## 🚀 Instalação e Configuração
-
-### Instalação
-```bash
-pip install donbroke
-```
+## 🚀 Configuração
 
 ### Configuração Mínima
+
 ```python
 from donbroke import Donbroke
 from models.gemini import Gemini
@@ -96,9 +91,11 @@ print(extract_price(soup))  # Output: "R$ 199"
 ## 📦 Ferramentas e Bibliotecas
 
 ### Requisitos do Sistema
-- **Python**: >=3.12
+
+- **Python**: 3.12 (o LangChain não funciona tão bem nas mais recentes)
 
 ### Dependências (com versões)
+
 ```toml
 dependencies = [
     "beautifulsoup4>=4.14.3",      # Parse HTML/XML para webscraping
@@ -112,22 +109,35 @@ dependencies = [
 ## ⚙️ Configuração
 
 ### 1. Variáveis de Ambiente
-Crie um arquivo `.env` na raiz do projeto:
+
+Copie o arquivo `.env.example` em um `.env`
+
+```bash
+cp .env.example .env
+```
 
 ```bash
 GOOGLE_API_KEY=sua_chave_da_api_gemini
+DEBUG=True (opcional)
+MAX_RETRIES=int (opcional)
 ```
 
 ### 2. Instalação
+
+[Instale o uv](https://docs.astral.sh/uv/getting-started/installation/)
+
 ```bash
-pip install -r requirements.txt
-# ou se usando poetry/pipenv
-poetry install
+
+git clone https://github.com/LucasGdBS/DonBroke.git
+
+cd Donbroke
+
+uv sync
 ```
 
 ## 📁 Estrutura do Projeto
 
-```
+```yaml
 don_broke/
 ├── donbroke.py          # Decorator principal
 ├── example.py           # Exemplo de uso
@@ -142,8 +152,6 @@ don_broke/
 ### Parâmetros do Decorator
 
 - **`override=True`**: Atualiza o arquivo fonte com a versão corrigida
-- **`max_retries=5`**: Número máximo de tentativas de correção
-- **`system_prompt`**: Prompt customizado para o modelo de IA
 
 ### Exemplo com Configurações Customizadas
 
@@ -163,13 +171,14 @@ def extract_product_data(soup):  # soup sempre obrigatório!
 
 ## ⚠️ Notas Importantes
 
-- **Custo de API**: Cada correção consome tokens da API do Gemini
+- **Custo de API**: Cada correção consome tokens da API do Modelo
 - **Segurança**: Tenha cuidado ao usar `override=True` em produção
-- **Sites estáticos**: Funciona **APENAS** com sites que não usam JavaScript para renderização
-- **Parâmetro soup**: A função decorada **DEVE** receber o parâmetro `soup`
+- **Sites estáticos**: Funciona **APENAS** com sites que não usam JavaScript para renderização (por enquanto)
+- **Parâmetro soup**: A função decorada **DEVE** receber o parâmetro `soup`. Serve como contexto para o modelo poder corrigir a função
 - **Backup**: Sempre faça backup do código antes de usar `override=True`
 - **Webscraping ético**: Sempre respeite o robots.txt e termos de uso dos sites
+- **Código de IA**: Código gerado por IA rodando diretamente na sua máquina sem supervisão é perigoso. Sempre tente utilizar um ambiente sandbox ou docker
 
 ---
 
-*"Porque debuggar é coisa do passado!"* 🚀
+*"Porque debuggar é coisa do passado! 🚀"*
