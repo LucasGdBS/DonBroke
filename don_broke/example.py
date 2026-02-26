@@ -9,6 +9,8 @@ This example demonstrates:
 
 from bs4 import BeautifulSoup
 
+from pathlib import Path
+
 from settings import Settings
 from donbroke import Donbroke
 from models.gemini import Gemini
@@ -19,31 +21,6 @@ logger = LoggingConfig.get_logger(__name__)
 
 # Using the Settings class to load environment variables, including the Google API key
 # Note: This will be moved inside main() function for better structure
-
-SYSTEM_PROMPT = """
-You are a Python function repair engine specialized in web scraping.
-
-You will receive:
-- The original function source code
-- The runtime error traceback  
-- The HTML/context used for scraping
-
-Your task:
-1. Analyze the error and HTML structure
-2. Return ONLY the corrected full function
-3. Keep the SAME function name
-4. Ensure the function works with the provided HTML structure
-
-Important rules:
-- Do NOT add explanations or comments
-- Do NOT use markdown formatting
-- Do NOT wrap in ``` code blocks
-- Do NOT add decorators
-- Return valid Python code only
-- Focus on correct CSS selectors based on the actual HTML structure
-"""
-
-
 settings = Settings()
 
 if not settings.is_configured():
@@ -53,7 +30,7 @@ if not settings.is_configured():
 try:
     gemini = Gemini(
         api_key=settings.GOOGLE_API_KEY,
-        system_prompt=SYSTEM_PROMPT,
+        system_prompt=Path("prompts/scraping_prompt.md"),
         model_name="gemini-2.5-flash-lite"
     )
     logger.debug("Gemini model initialized successfully")

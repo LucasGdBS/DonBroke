@@ -1,6 +1,7 @@
 from abc import ABC, abstractmethod
 from typing import List, Optional
 from langchain_core.messages import SystemMessage, HumanMessage, BaseMessage
+from pathlib import Path
 
 
 class GenericModel(ABC):
@@ -10,7 +11,7 @@ class GenericModel(ABC):
     to be used with the Donbroke decorator.
     """
 
-    def __init__(self, system_prompt: Optional[str] = None, api_key: Optional[str] = None, model_name: str = "") -> None:
+    def __init__(self, system_prompt: Optional[str|Path] = None, api_key: Optional[str] = None, model_name: str = "") -> None:
         """Initialize the model.
         
         Args:
@@ -18,6 +19,8 @@ class GenericModel(ABC):
             api_key: API key for the model service
             model_name: Name/identifier of the specific model to use
         """
+        if system_prompt and isinstance(system_prompt, Path):
+            system_prompt = system_prompt.read_text()
         self.system_prompt = system_prompt
         self.api_key = api_key
         self.model_name = model_name

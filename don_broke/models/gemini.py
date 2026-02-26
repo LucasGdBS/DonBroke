@@ -1,6 +1,7 @@
 from typing import Optional
 from langchain_google_genai import ChatGoogleGenerativeAI
 from models.generic_model import GenericModel
+from pathlib import Path
 
 class Gemini(GenericModel):
     """Gemini AI model implementation for code fixing.
@@ -11,7 +12,7 @@ class Gemini(GenericModel):
     
     def __init__(
         self, 
-        system_prompt: Optional[str] = None, 
+        system_prompt: Optional[str|Path] = None, 
         api_key: Optional[str] = None, 
         model_name: str = "gemini-2.5-flash"
     ) -> None:
