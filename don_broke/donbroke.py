@@ -314,7 +314,7 @@ class Donbroke:
         )
 
         new_function_def = self._extract_function_def_only(new_source)
-        self.logger.info(f"Generated new function definition:\n{new_function_def}")
+        self.logger.debug(f"Generated new function definition:\n{new_function_def}")
 
         # Validate the generated code
         if not self._validate_syntax(new_function_def, func.__name__):
@@ -327,7 +327,8 @@ class Donbroke:
         # Execute and test the new function
         namespace = {}
         try:
-            exec(new_function_def, func.__globals__, namespace)
+            code_obj = compile(new_function_def, file_path, "exec")
+            exec(code_obj, func.__globals__, namespace)
         except Exception as e:
             raise CodeFixError(
                 f"Failed to execute generated code: {e}",
