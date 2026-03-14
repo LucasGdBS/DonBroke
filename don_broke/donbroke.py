@@ -1,3 +1,4 @@
+from datetime import datetime
 from functools import wraps
 import traceback
 import inspect
@@ -176,6 +177,31 @@ class Donbroke:
         except IOError as e:
             self.logger.error(f"Failed to write to file {file_path}: {e}")
             raise FileUpdateError(str(e), file_path, new_function_def)
+    
+    def _save_function_history(self, file_path: str, func_name: str, source_code: str) -> None:
+        """Save a copy of the original function source code to a history directory.
+        
+        Args:
+            file_path: Path to the original source file
+            func_name: Name of the function being saved
+            source_code: The original function source code
+            
+        Raises:
+            IOError: If file operations fail
+        """
+        history_dir = Path("function_history")
+        history_dir.mkdir(exist_ok=True)
+
+        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+        history_file_name = f"{func_name}_{timestamp}.py"
+        history_file_path = history_dir / history_file_name
+
+        try:
+            history_file_path.write_text(source_code, encoding="utf-8")
+            self.logger.info(f"Saved function history to {history_file_path}")
+        except IOError as e:
+            self.logger.error(f"Failed to save function history: {e}")
+            raise IOError(f"Failed to save function history: {e}")
 
     def _extract_code(self, text: str) -> str:
         """Extract Python code from text that may contain markdown or other formatting.
@@ -392,6 +418,7 @@ class Donbroke:
 
         if override and file_path:
             try:
+                self._save_function_history(file_path, func.__name__, source)
                 self._replace_function_in_file(file_path, source, formatted_function_def)
             except Exception as e:
                 # Don't fail the entire operation if file update fails
