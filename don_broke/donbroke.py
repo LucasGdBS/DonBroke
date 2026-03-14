@@ -127,6 +127,20 @@ class Donbroke:
         
         return text.strip()
 
+    def _compose_replacement_function(self, old_source: str, new_function_def: str) -> str:
+        """Compose the complete replacement function preserving decorators."""
+        old_source_lines = old_source.splitlines()
+
+        # Preserve decorators from the currently tracked source.
+        decorator_lines = []
+        for line in old_source_lines:
+            if line.strip().startswith("@") or line.strip() == "":
+                decorator_lines.append(line)
+            elif line.strip().startswith("def "):
+                break
+
+        return "\n".join(decorator_lines) + "\n" + new_function_def
+
     def _replace_function_in_file(self, file_path: str, old_source: str, new_function_def: str) -> bool:
         """Replace a function in the source file with the corrected version.
         
@@ -152,17 +166,7 @@ class Donbroke:
         if old_source not in original_code:
             raise ValueError(f"Original function source not found in file: {file_path}")
 
-        old_source_lines = old_source.splitlines()
-        
-        # Preserve decorators
-        decorator_lines = []
-        for line in old_source_lines:
-            if line.strip().startswith("@") or line.strip() == "":
-                decorator_lines.append(line)
-            elif line.strip().startswith("def "):
-                break
-        
-        new_complete_function = "\n".join(decorator_lines) + "\n" + new_function_def
+        new_complete_function = self._compose_replacement_function(old_source, new_function_def)
         updated_code = original_code.replace(old_source, new_complete_function)
 
         try:
@@ -250,8 +254,14 @@ class Donbroke:
         Returns:
             Wrapped function
         """
+        # Keep a stable source snapshot. After func.__code__ is replaced, inspect.getsource
+        # may no longer resolve only this function block.
+        tracked_file_path = inspect.getsourcefile(func)
+        tracked_source = inspect.getsource(func)
+
         @wraps(func)
         def wrapper(*args, **kwargs):
+            nonlocal tracked_source
             attempts = 0
             result = None
 
@@ -272,7 +282,16 @@ class Donbroke:
                         )
 
                     try:
-                        result = self._attempt_fix(func, args, kwargs, attempts, override)
+                        result, updated_source = self._attempt_fix(
+                            func,
+                            args,
+                            kwargs,
+                            attempts,
+                            override,
+                            tracked_source,
+                            tracked_file_path,
+                        )
+                        tracked_source = updated_source
                         if result is not None:
                             break
                     except Exception as fix_error:
@@ -282,7 +301,16 @@ class Donbroke:
             return result
         return wrapper
 
-    def _attempt_fix(self, func: Callable, args: tuple, kwargs: dict, attempt: int, override: bool) -> Any:
+    def _attempt_fix(
+        self,
+        func: Callable,
+        args: tuple,
+        kwargs: dict,
+        attempt: int,
+        override: bool,
+        current_source: str,
+        file_path: Optional[str],
+    ) -> tuple[Any, str]:
         """Attempt to fix a failing function using the AI model.
         
         Args:
@@ -291,9 +319,11 @@ class Donbroke:
             kwargs: Function keyword arguments
             attempt: Current attempt number
             override: Whether to update the source file
+            current_source: Current tracked function source
+            file_path: Source file path for the function
             
         Returns:
-            Result of the fixed function execution
+            Tuple with function result and updated tracked source
             
         Raises:
             Various exceptions if fix fails
@@ -301,8 +331,7 @@ class Donbroke:
         self.logger.info(f"Attempting to fix function {func.__name__} (attempt {attempt})")
         
         # Gather context for the AI model
-        file_path = inspect.getsourcefile(func)
-        source = inspect.getsource(func)
+        source = current_source
         error_traceback = traceback.format_exc()
         context = str(args[0])[:self.MAX_CONTEXT_LENGTH] if args else ""
 
@@ -358,9 +387,11 @@ class Donbroke:
         func.__code__ = new_func.__code__
 
         # Optionally update the source file
+        formatted_function_def = textwrap.dedent(new_function_def)
+        updated_source = self._compose_replacement_function(source, formatted_function_def)
+
         if override and file_path:
             try:
-                formatted_function_def = textwrap.dedent(new_function_def)
                 self._replace_function_in_file(file_path, source, formatted_function_def)
             except Exception as e:
                 # Don't fail the entire operation if file update fails
@@ -369,4 +400,4 @@ class Donbroke:
                 # raise FileUpdateError(str(e), file_path, func.__name__)
 
         self.logger.info(f"Successfully fixed function {func.__name__}")
-        return result
+        return result, updated_source
