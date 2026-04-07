@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TechShop – Catálogo</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@400;500&display=swap');
+
+    :root {
+      --bg: #0d0d0d;
+      --surface: #161616;
+      --border: #2a2a2a;
+      --accent: #c8f135;
+      --accent2: #ff3c5f;
+      --text: #e8e8e8;
+      --muted: #666;
+      --sidebar-w: 220px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'DM Mono', monospace;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ── TOP BAR ── */
+    #topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 32px;
+      height: 56px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    #topbar .brand {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.8rem;
+      letter-spacing: 4px;
+      color: var(--accent);
+    }
+    #topbar .top-meta {
+      font-size: 0.7rem;
+      color: var(--muted);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    /* ── SHELL ── */
+    #shell {
+      display: flex;
+      min-height: calc(100vh - 56px);
+    }
+
+    /* ── SIDEBAR ── */
+    #sidebar {
+      width: var(--sidebar-w);
+      flex-shrink: 0;
+      border-right: 1px solid var(--border);
+      padding: 24px 20px;
+      background: var(--surface);
+    }
+    .sidebar-section {
+      margin-bottom: 28px;
+    }
+    .sidebar-label {
+      font-size: 0.65rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 6px;
+    }
+    .filter-option {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 5px 0;
+      font-size: 0.78rem;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .filter-option .count {
+      color: var(--muted);
+      font-size: 0.7rem;
+    }
+    .filter-option.active { color: var(--accent); }
+    .filter-option.active::before {
+      content: '▸ ';
+    }
+
+    .price-range {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+    .price-bar {
+      height: 3px;
+      background: var(--border);
+      border-radius: 2px;
+      margin-top: 8px;
+      position: relative;
+    }
+    .price-bar-fill {
+      position: absolute;
+      left: 10%;
+      right: 20%;
+      height: 100%;
+      background: var(--accent);
+      border-radius: 2px;
+    }
+
+    /* ── MAIN AREA ── */
+    #catalog-main {
+      flex: 1;
+      padding: 24px 32px;
+    }
+
+    /* ── RESULT BAR ── */
+    #result-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .result-count {
+      font-size: 0.72rem;
+      color: var(--muted);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+    .result-count strong {
+      color: var(--accent);
+      font-size: 1rem;
+    }
+    .sort-label {
+      font-size: 0.72rem;
+      color: var(--muted);
+      letter-spacing: 1px;
+    }
+
+    /* ── PRODUCT LIST (horizontal rows) ── */
+    #product-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+
+    /* ── PRODUCT ROW ── */
+    .product-row {
+      display: grid;
+      grid-template-columns: 100px 1fr auto auto 160px;
+      align-items: center;
+      gap: 20px;
+      padding: 18px 0;
+      border-bottom: 1px solid var(--border);
+      transition: background 0.15s;
+    }
+    .product-row:hover {
+      background: rgba(200, 241, 53, 0.03);
+    }
+
+    /* thumbnail */
+    .row-thumb {
+      width: 80px;
+      height: 80px;
+      border-radius: 6px;
+      background: #1e1e1e;
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+    }
+
+    /* info */
+    .row-info {}
+    .row-category {
+      font-size: 0.65rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .row-name {
+      font-size: 0.92rem;
+      font-weight: 500;
+      color: var(--text);
+      line-height: 1.4;
+      margin-bottom: 6px;
+    }
+    .row-tags {
+      display: flex;
+      gap: 6px;
+    }
+    .row-tag {
+      font-size: 0.6rem;
+      padding: 2px 7px;
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      color: var(--muted);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+    .row-tag.featured {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* rating */
+    .row-rating {
+      text-align: center;
+      min-width: 80px;
+    }
+    .row-stars {
+      color: var(--accent);
+      font-size: 0.75rem;
+      letter-spacing: 2px;
+      display: block;
+      margin-bottom: 3px;
+    }
+    .row-score {
+      font-size: 1.1rem;
+      font-weight: 500;
+      color: var(--text);
+      display: block;
+    }
+    .row-votes {
+      font-size: 0.65rem;
+      color: var(--muted);
+      display: block;
+    }
+
+    /* price */
+    .row-price {
+      text-align: right;
+      min-width: 120px;
+    }
+    .row-price-current {
+      font-size: 1.25rem;
+      font-weight: 500;
+      color: var(--accent2);
+      display: block;
+    }
+    .row-price-old {
+      font-size: 0.72rem;
+      color: var(--muted);
+      text-decoration: line-through;
+      display: block;
+    }
+    .row-discount {
+      display: inline-block;
+      font-size: 0.6rem;
+      background: var(--accent2);
+      color: #fff;
+      padding: 1px 5px;
+      border-radius: 2px;
+      margin-top: 2px;
+    }
+
+    /* action */
+    .row-action {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      align-items: stretch;
+      min-width: 150px;
+    }
+    .btn-primary {
+      padding: 9px 0;
+      background: var(--accent);
+      color: #0d0d0d;
+      border: none;
+      border-radius: 3px;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.75rem;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: center;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      transition: opacity 0.15s;
+    }
+    .btn-primary:hover { opacity: 0.85; }
+    .btn-secondary {
+      padding: 8px 0;
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.7rem;
+      cursor: pointer;
+      text-align: center;
+      letter-spacing: 1px;
+      transition: border-color 0.15s, color 0.15s;
+    }
+    .btn-secondary:hover {
+      border-color: var(--muted);
+      color: var(--text);
+    }
+
+    /* ── FOOTER ── */
+    #footer {
+      border-top: 1px solid var(--border);
+      padding: 16px 32px;
+      font-size: 0.65rem;
+      color: var(--muted);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      background: var(--surface);
+    }
+  </style>
+</head>
+<body>
+
+  <header id="topbar">
+    <span class="brand">TechShop</span>
+    <span class="top-meta">Catálogo / Eletrônicos / Mais Vendidos</span>
+  </header>
+
+  <div id="shell">
+
+    <!-- SIDEBAR -->
+    <aside id="sidebar">
+
+      <div class="sidebar-section">
+        <div class="sidebar-label">Categoria</div>
+        <div class="filter-option active">Todos <span class="count">8</span></div>
+        <div class="filter-option">Smartphones <span class="count">1</span></div>
+        <div class="filter-option">Notebooks <span class="count">1</span></div>
+        <div class="filter-option">Áudio <span class="count">1</span></div>
+        <div class="filter-option">Wearables <span class="count">1</span></div>
+        <div class="filter-option">Câmeras <span class="count">1</span></div>
+        <div class="filter-option">Monitores <span class="count">1</span></div>
+        <div class="filter-option">Acessórios <span class="count">2</span></div>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-label">Preço</div>
+        <div class="price-range">R$ 249 — R$ 6.499</div>
+        <div class="price-bar"><div class="price-bar-fill"></div></div>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-label">Avaliação mínima</div>
+        <div class="filter-option">★★★★★ <span class="count">3</span></div>
+        <div class="filter-option">★★★★☆+ <span class="count">8</span></div>
+        <div class="filter-option">★★★☆☆+ <span class="count">8</span></div>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-label">Disponibilidade</div>
+        <div class="filter-option active">Em estoque <span class="count">8</span></div>
+        <div class="filter-option">Pronta entrega <span class="count">5</span></div>
+      </div>
+
+    </aside>
+
+    <!-- MAIN -->
+    <main id="catalog-main">
+
+      <div id="result-bar">
+        <div class="result-count"><strong>8</strong> produtos encontrados</div>
+        <div class="sort-label">Ordenar: Mais Relevantes ▾</div>
+      </div>
+
+      <div id="product-list">
+
+        <!-- P1 -->
+        <div class="product-row" data-product-id="1">
+          <div class="row-thumb">📱</div>
+          <div class="row-info">
+            <div class="row-category">Smartphone</div>
+            <div class="row-name">Smartphone Galaxy Pro 128GB – Preto</div>
+            <div class="row-tags">
+              <span class="row-tag featured">Destaque</span>
+              <span class="row-tag">128GB</span>
+              <span class="row-tag">Android</span>
+            </div>
+          </div>
+          <div class="row-rating">
+            <span class="row-stars">★★★★★</span>
+            <span class="row-score">4.8</span>
+            <span class="row-votes">1.243 avaliações</span>
+          </div>
+          <div class="row-price">
+            <span class="row-price-current">R$ 1.899,00</span>
+            <span class="row-price-old">R$ 2.199,00</span>
+            <span class="row-discount">−14%</span>
+          </div>
+          <div class="row-action">
+            <button class="btn-primary">Comprar agora</button>
+            <button class="btn-secondary">+ Lista de desejos</button>
+          </div>
+        </div>
+
+        <!-- P2 -->
+        <div class="product-row" data-product-id="2">
+          <div class="row-thumb">💻</div>
+          <div class="row-info">
+            <div class="row-category">Notebook</div>
+            <div class="row-name">Notebook UltraSlim 15" Intel i7 16GB RAM</div>
+            <div class="row-tags">
+              <span class="row-tag featured">Mais Vendido</span>
+              <span class="row-tag">i7</span>
+              <span class="row-tag">16GB</span>
+            </div>
+          </div>
+          <div class="row-rating">
+            <span class="row-stars">★★★★☆</span>
+            <span class="row-score">4.5</span>
+            <span class="row-votes">876 avaliações</span>
+          </div>
+          <div class="row-price">
+            <span class="row-price-current">R$ 4.299,00</span>
+            <span class="row-price-old">R$ 4.999,00</span>
+            <span class="row-discount">−14%</span>
+          </div>
+          <div class="row-action">
+            <button class="btn-primary">Comprar agora</button>
+            <button class="btn-secondary">+ Lista de desejos</button>
+          </div>
+        </div>
+
+        <!-- P3 -->
+        <div class="product-row" data-product-id="3">
+          <div class="row-thumb">🎧</div>
+          <div class="row-info">
+            <div class="row-category">Áudio</div>
+            <div class="row-name">Fone de Ouvido Bluetooth ANC Pro Max</div>
+            <div class="row-tags">
+              <span class="row-tag featured">Top Rated</span>
+              <span class="row-tag">Bluetooth</span>
+              <span class="row-tag">ANC</span>
+            </div>
+          </div>
+          <div class="row-rating">
+            <span class="row-stars">★★★★★</span>
+            <span class="row-score">4.9</span>
+            <span class="row-votes">2.105 avaliações</span>
+          </div>
+          <div class="row-price">
+            <span class="row-price-current">R$ 799,00</span>
+            <span class="row-price-old">R$ 999,00</span>
+            <span class="row-discount">−20%</span>
+          </div>
+          <div class="row-action">
+            <button class="btn-primary">Comprar agora</button>
+            <button class="btn-secondary">+ Lista de desejos</button>
+          </div>
+        </div>
+
+        <!-- P4 -->
+        <div class="product-row" data-product-id="4">
+          <div class="row-thumb">⌚</div>
+          <div class="row-info">
+            <div class="row-category">Wearable</div>
+            <div class="row-name">Smartwatch FitPro Series 5 – GPS + Saúde</div>
+            <div class="row-tags">
+              <span class="row-tag">GPS</span>
+              <span class="row-tag">Saúde</span>
+            </div>
+          </div>
+          <div class="row-rating">
+            <span class="row-stars">★★★★☆</span>
+            <span class="row-score">4.4</span>
+            <span class="row-votes">534 avaliações</span>
+          </div>
+          <div class="row-price">
+            <span class="row-price-current">R$ 1.199,00</span>
+            <span class="row-price-old">R$ 1.399,00</span>
+            <span class="row-discount">−14%</span>
+          </div>
+          <div class="row-action">
+            <button class="btn-primary">Comprar agora</button>
+            <button class="btn-secondary">+ Lista de desejos</button>
+          </div>
+        </div>
+
+        <!-- P5 -->
+        <div class="product-row" data-product-id="5">
+          <div class="row-thumb">📷</div>
+          <div class="row-info">
+            <div class="row-category">Câmera</div>
+            <div class="row-name">Câmera Mirrorless 4K 24.2MP + Lente 18-55mm</div>
+            <div class="row-tags">
+              <span class="row-tag featured">Destaque</span>
+              <span class="row-tag">4K</span>
+              <span class="row-tag">24.2MP</span>
+            </div>
+          </div>
+          <div class="row-rating">
+            <span class="row-stars">★★★★★</span>
+            <span class="row-score">4.7</span>
+            <span class="row-votes">309 avaliações</span>
+          </div>
+          <div class="row-price">
+            <span class="row-price-current">R$ 6.499,00</span>
+            <span class="row-price-old">R$ 7.299,00</span>
+            <span class="row-discount">−11%</span>
+          </div>
+          <div class="row-action">
+            <button class="btn-primary">Comprar agora</button>
+            <button class="btn-secondary">+ Lista de desejos</button>
+          </div>
+        </div>
+
+        <!-- P6 -->
+        <div class="product-row" data-product-id="6">
+          <div class="row-thumb">🖥️</div>
+          <div class="row-info">
+            <div class="row-category">Monitor</div>
+            <div class="row-name">Monitor Gamer 27" 165Hz QHD IPS</div>
+            <div class="row-tags">
+              <span class="row-tag">165Hz</span>
+              <span class="row-tag">QHD</span>
+              <span class="row-tag">IPS</span>
+            </div>
+          </div>
+          <div class="row-rating">
+            <span class="row-stars">★★★★☆</span>
+            <span class="row-score">4.6</span>
+            <span class="row-votes">712 avaliações</span>
+          </div>
+          <div class="row-price">
+            <span class="row-price-current">R$ 2.199,00</span>
+            <span class="row-price-old">R$ 2.699,00</span>
+            <span class="row-discount">−19%</span>
+          </div>
+          <div class="row-action">
+            <button class="btn-primary">Comprar agora</button>
+            <button class="btn-secondary">+ Lista de desejos</button>
+          </div>
+        </div>
+
+        <!-- P7 -->
+        <div class="product-row" data-product-id="7">
+          <div class="row-thumb">🔋</div>
+          <div class="row-info">
+            <div class="row-category">Acessório</div>
+            <div class="row-name">Carregador Portátil 20000mAh USB-C 65W</div>
+            <div class="row-tags">
+              <span class="row-tag featured">+ Avaliado</span>
+              <span class="row-tag">65W</span>
+              <span class="row-tag">USB-C</span>
+            </div>
+          </div>
+          <div class="row-rating">
+            <span class="row-stars">★★★★★</span>
+            <span class="row-score">4.8</span>
+            <span class="row-votes">3.401 avaliações</span>
+          </div>
+          <div class="row-price">
+            <span class="row-price-current">R$ 249,00</span>
+            <span class="row-price-old">R$ 329,00</span>
+            <span class="row-discount">−24%</span>
+          </div>
+          <div class="row-action">
+            <button class="btn-primary">Comprar agora</button>
+            <button class="btn-secondary">+ Lista de desejos</button>
+          </div>
+        </div>
+
+        <!-- P8 -->
+        <div class="product-row" data-product-id="8">
+          <div class="row-thumb">🎮</div>
+          <div class="row-info">
+            <div class="row-category">Acessório</div>
+            <div class="row-name">Controle Sem Fio GamePad Pro RGB – PC/Console</div>
+            <div class="row-tags">
+              <span class="row-tag">RGB</span>
+              <span class="row-tag">Sem fio</span>
+            </div>
+          </div>
+          <div class="row-rating">
+            <span class="row-stars">★★★★☆</span>
+            <span class="row-score">4.3</span>
+            <span class="row-votes">987 avaliações</span>
+          </div>
+          <div class="row-price">
+            <span class="row-price-current">R$ 399,00</span>
+            <span class="row-price-old">R$ 479,00</span>
+            <span class="row-discount">−17%</span>
+          </div>
+          <div class="row-action">
+            <button class="btn-primary">Comprar agora</button>
+            <button class="btn-secondary">+ Lista de desejos</button>
+          </div>
+        </div>
+
+      </div><!-- /product-list -->
+    </main>
+  </div><!-- /shell -->
+
+  <footer id="footer">
+    &copy; 2024 TechShop — Todos os direitos reservados
+  </footer>
+
+</body>
+</html>

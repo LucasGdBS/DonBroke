@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TechShop – Eletrônicos</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Georgia', serif;
+      background: #f4f4f0;
+      color: #1a1a1a;
+    }
+
+    /* ── HEADER ── */
+    #site-header {
+      background: #1a1a2e;
+      padding: 14px 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    #site-header .logo { color: #e94560; font-size: 1.6rem; font-weight: bold; letter-spacing: 2px; }
+    #site-header .tagline { color: #aaa; font-size: 0.8rem; }
+
+    /* ── BREADCRUMB ── */
+    #breadcrumb {
+      background: #fff;
+      padding: 10px 40px;
+      border-bottom: 1px solid #ddd;
+      font-size: 0.82rem;
+      color: #666;
+    }
+    #breadcrumb span { margin: 0 6px; }
+
+    /* ── MAIN LAYOUT ── */
+    #main-content {
+      max-width: 1200px;
+      margin: 30px auto;
+      padding: 0 20px;
+    }
+
+    /* ── SECTION TITLE ── */
+    .section-heading {
+      font-size: 1.5rem;
+      font-weight: bold;
+      margin-bottom: 20px;
+      border-left: 4px solid #e94560;
+      padding-left: 12px;
+      color: #1a1a2e;
+    }
+
+    /* ── PRODUCT GRID ── */
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 24px;
+    }
+
+    /* ── PRODUCT CARD ── */
+    .product-card {
+      background: #fff;
+      border: 1px solid #e0e0e0;
+      border-radius: 8px;
+      overflow: hidden;
+      transition: box-shadow 0.2s;
+    }
+    .product-card:hover { box-shadow: 0 6px 20px rgba(0,0,0,0.1); }
+
+    .product-image-wrapper {
+      background: #f9f9f9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 180px;
+      border-bottom: 1px solid #eee;
+    }
+    .product-image-wrapper .product-img-placeholder {
+      width: 90px;
+      height: 90px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #e94560, #1a1a2e);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 2rem;
+    }
+
+    .product-info {
+      padding: 16px;
+    }
+
+    .product-name {
+      font-size: 0.97rem;
+      font-weight: bold;
+      color: #1a1a2e;
+      margin-bottom: 8px;
+      line-height: 1.4;
+      min-height: 2.7em;
+    }
+
+    .product-price-block {
+      margin-bottom: 10px;
+    }
+    .product-price {
+      font-size: 1.3rem;
+      font-weight: bold;
+      color: #e94560;
+    }
+    .product-price-old {
+      font-size: 0.82rem;
+      color: #999;
+      text-decoration: line-through;
+      margin-left: 6px;
+    }
+
+    .product-rating-block {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    .stars {
+      color: #f5a623;
+      font-size: 0.9rem;
+      letter-spacing: 1px;
+    }
+    .rating-value {
+      font-size: 0.82rem;
+      font-weight: bold;
+      color: #333;
+    }
+    .review-count {
+      font-size: 0.78rem;
+      color: #888;
+    }
+
+    .btn-buy {
+      display: block;
+      width: 100%;
+      padding: 10px 0;
+      background: #e94560;
+      color: #fff;
+      border: none;
+      border-radius: 5px;
+      font-size: 0.9rem;
+      font-weight: bold;
+      cursor: pointer;
+      text-align: center;
+      letter-spacing: 0.5px;
+      transition: background 0.2s;
+    }
+    .btn-buy:hover { background: #c73652; }
+
+    /* ── FOOTER ── */
+    #site-footer {
+      margin-top: 60px;
+      background: #1a1a2e;
+      color: #aaa;
+      text-align: center;
+      padding: 20px;
+      font-size: 0.8rem;
+    }
+  </style>
+</head>
+<body>
+
+  <header id="site-header">
+    <div>
+      <span class="logo">TechShop</span>
+      <p class="tagline">Os melhores eletrônicos, direto pra você</p>
+    </div>
+  </header>
+
+  <nav id="breadcrumb">
+    Início <span>›</span> Eletrônicos <span>›</span> <strong>Mais Vendidos</strong>
+  </nav>
+
+  <main id="main-content">
+    <h2 class="section-heading">Produtos em Destaque</h2>
+
+    <div class="product-grid">
+
+      <!-- Produto 1 -->
+      <div class="product-card" id="product-1">
+        <div class="product-image-wrapper">
+          <div class="product-img-placeholder">📱</div>
+        </div>
+        <div class="product-info">
+          <p class="product-name">Smartphone Galaxy Pro 128GB – Preto</p>
+          <div class="product-price-block">
+            <span class="product-price">R$ 1.899,00</span>
+            <span class="product-price-old">R$ 2.199,00</span>
+          </div>
+          <div class="product-rating-block">
+            <span class="stars">★★★★★</span>
+            <span class="rating-value">4.8</span>
+            <span class="review-count">(1.243 avaliações)</span>
+          </div>
+          <button class="btn-buy">Comprar agora</button>
+        </div>
+      </div>
+
+      <!-- Produto 2 -->
+      <div class="product-card" id="product-2">
+        <div class="product-image-wrapper">
+          <div class="product-img-placeholder">💻</div>
+        </div>
+        <div class="product-info">
+          <p class="product-name">Notebook UltraSlim 15" Intel i7 16GB RAM</p>
+          <div class="product-price-block">
+            <span class="product-price">R$ 4.299,00</span>
+            <span class="product-price-old">R$ 4.999,00</span>
+          </div>
+          <div class="product-rating-block">
+            <span class="stars">★★★★☆</span>
+            <span class="rating-value">4.5</span>
+            <span class="review-count">(876 avaliações)</span>
+          </div>
+          <button class="btn-buy">Comprar agora</button>
+        </div>
+      </div>
+
+      <!-- Produto 3 -->
+      <div class="product-card" id="product-3">
+        <div class="product-image-wrapper">
+          <div class="product-img-placeholder">🎧</div>
+        </div>
+        <div class="product-info">
+          <p class="product-name">Fone de Ouvido Bluetooth ANC Pro Max</p>
+          <div class="product-price-block">
+            <span class="product-price">R$ 799,00</span>
+            <span class="product-price-old">R$ 999,00</span>
+          </div>
+          <div class="product-rating-block">
+            <span class="stars">★★★★★</span>
+            <span class="rating-value">4.9</span>
+            <span class="review-count">(2.105 avaliações)</span>
+          </div>
+          <button class="btn-buy">Comprar agora</button>
+        </div>
+      </div>
+
+      <!-- Produto 4 -->
+      <div class="product-card" id="product-4">
+        <div class="product-image-wrapper">
+          <div class="product-img-placeholder">⌚</div>
+        </div>
+        <div class="product-info">
+          <p class="product-name">Smartwatch FitPro Series 5 – GPS + Saúde</p>
+          <div class="product-price-block">
+            <span class="product-price">R$ 1.199,00</span>
+            <span class="product-price-old">R$ 1.399,00</span>
+          </div>
+          <div class="product-rating-block">
+            <span class="stars">★★★★☆</span>
+            <span class="rating-value">4.4</span>
+            <span class="review-count">(534 avaliações)</span>
+          </div>
+          <button class="btn-buy">Comprar agora</button>
+        </div>
+      </div>
+
+      <!-- Produto 5 -->
+      <div class="product-card" id="product-5">
+        <div class="product-image-wrapper">
+          <div class="product-img-placeholder">📷</div>
+        </div>
+        <div class="product-info">
+          <p class="product-name">Câmera Mirrorless 4K 24.2MP + Lente 18-55mm</p>
+          <div class="product-price-block">
+            <span class="product-price">R$ 6.499,00</span>
+            <span class="product-price-old">R$ 7.299,00</span>
+          </div>
+          <div class="product-rating-block">
+            <span class="stars">★★★★★</span>
+            <span class="rating-value">4.7</span>
+            <span class="review-count">(309 avaliações)</span>
+          </div>
+          <button class="btn-buy">Comprar agora</button>
+        </div>
+      </div>
+
+      <!-- Produto 6 -->
+      <div class="product-card" id="product-6">
+        <div class="product-image-wrapper">
+          <div class="product-img-placeholder">🖥️</div>
+        </div>
+        <div class="product-info">
+          <p class="product-name">Monitor Gamer 27" 165Hz QHD IPS</p>
+          <div class="product-price-block">
+            <span class="product-price">R$ 2.199,00</span>
+            <span class="product-price-old">R$ 2.699,00</span>
+          </div>
+          <div class="product-rating-block">
+            <span class="stars">★★★★☆</span>
+            <span class="rating-value">4.6</span>
+            <span class="review-count">(712 avaliações)</span>
+          </div>
+          <button class="btn-buy">Comprar agora</button>
+        </div>
+      </div>
+
+      <!-- Produto 7 -->
+      <div class="product-card" id="product-7">
+        <div class="product-image-wrapper">
+          <div class="product-img-placeholder">🔋</div>
+        </div>
+        <div class="product-info">
+          <p class="product-name">Carregador Portátil 20000mAh USB-C 65W</p>
+          <div class="product-price-block">
+            <span class="product-price">R$ 249,00</span>
+            <span class="product-price-old">R$ 329,00</span>
+          </div>
+          <div class="product-rating-block">
+            <span class="stars">★★★★★</span>
+            <span class="rating-value">4.8</span>
+            <span class="review-count">(3.401 avaliações)</span>
+          </div>
+          <button class="btn-buy">Comprar agora</button>
+        </div>
+      </div>
+
+      <!-- Produto 8 -->
+      <div class="product-card" id="product-8">
+        <div class="product-image-wrapper">
+          <div class="product-img-placeholder">🎮</div>
+        </div>
+        <div class="product-info">
+          <p class="product-name">Controle Sem Fio GamePad Pro RGB – PC/Console</p>
+          <div class="product-price-block">
+            <span class="product-price">R$ 399,00</span>
+            <span class="product-price-old">R$ 479,00</span>
+          </div>
+          <div class="product-rating-block">
+            <span class="stars">★★★★☆</span>
+            <span class="rating-value">4.3</span>
+            <span class="review-count">(987 avaliações)</span>
+          </div>
+          <button class="btn-buy">Comprar agora</button>
+        </div>
+      </div>
+
+    </div><!-- /product-grid -->
+  </main>
+
+  <footer id="site-footer">
+    <p>&copy; 2024 TechShop. Todos os direitos reservados.</p>
+  </footer>
+
+</body>
+</html>
