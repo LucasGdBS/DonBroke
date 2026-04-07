@@ -3,20 +3,20 @@ from functools import wraps
 import traceback
 import inspect
 from typing import Any, Callable, Optional, Union
-from models.generic_model import GenericModel
+from .models.generic_model import GenericModel
 import textwrap
 import ast
 from pathlib import Path
 
-from exceptions import (
+from .exceptions import (
     CodeFixError, 
     SyntaxValidationError, 
     FunctionValidationError,
     MaxRetriesExceededError,
     FileUpdateError
 )
-from logging_config import LoggingConfig
-from settings import Settings
+from .logging_config import LoggingConfig
+from .settings import Settings
 
 
 class Donbroke:

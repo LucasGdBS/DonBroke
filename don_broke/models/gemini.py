@@ -1,6 +1,6 @@
 from typing import Optional
 from langchain_google_genai import ChatGoogleGenerativeAI
-from models.generic_model import GenericModel
+from .generic_model import GenericModel
 from pathlib import Path
 
 class Gemini(GenericModel):

@@ -1,5 +1,5 @@
 from decouple import config as env
-from logging_config import LoggingConfig
+from .logging_config import LoggingConfig
 
 
 class Settings:

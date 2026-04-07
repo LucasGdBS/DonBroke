@@ -133,6 +133,8 @@ git clone https://github.com/LucasGdBS/DonBroke.git
 cd Donbroke
 
 uv sync
+uv pip install -e .  # Instala o pacote localmente
+# Pode usar o `make setup` para facilitar
 ```
 
 ## 📁 Estrutura do Projeto
