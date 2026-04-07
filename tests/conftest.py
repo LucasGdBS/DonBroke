@@ -20,7 +20,7 @@ try:
     gemini = Gemini(
         api_key=settings.GOOGLE_API_KEY,
         system_prompt=Path("prompts/scraping_prompt.md"),
-        model_name="gemini-2.5-flash-lite"
+        model_name="gemini-2.5-flash"
     )
     logger.debug("Gemini model initialized successfully")
     logger.debug(f"Gemini system prompt: {gemini.system_prompt}")

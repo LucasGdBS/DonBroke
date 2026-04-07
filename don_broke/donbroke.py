@@ -37,15 +37,25 @@ class Donbroke:
         ...     return soup.select_one(".price").text.strip()
     """
     
-    DEFAULT_MAX_RETRIES = Settings().MAX_RETRIES
+    _settings = Settings()
+    DEFAULT_MAX_RETRIES = _settings.MAX_RETRIES
+    DEFAULT_FIX_TIMEOUT_SECONDS = _settings.FIX_TIMEOUT_SECONDS
     MAX_CONTEXT_LENGTH = 8000
     
-    def __init__(self, model: GenericModel, max_retries: int = DEFAULT_MAX_RETRIES) -> None:
+    def __init__(
+        self,
+        model: GenericModel,
+        max_retries: int = DEFAULT_MAX_RETRIES,
+        fix_timeout_seconds: float = DEFAULT_FIX_TIMEOUT_SECONDS,
+    ) -> None:
         if max_retries < 1:
             raise ValueError("max_retries must be at least 1")
+        if fix_timeout_seconds < 0:
+            raise ValueError("fix_timeout_seconds must be non-negative")
             
         self.llm_model = model
         self.max_retries = max_retries
+        self.fix_timeout_seconds = fix_timeout_seconds
         self.logger = LoggingConfig.get_logger(__name__)
     
     def _validate_syntax(self, code: str, expected_name: str) -> bool:
@@ -362,10 +372,12 @@ class Donbroke:
         context = str(args[0])[:self.MAX_CONTEXT_LENGTH] if args else ""
 
         # Get AI-generated fix
+        timeout_seconds = self.fix_timeout_seconds if self.fix_timeout_seconds > 0 else None
         new_source = self.llm_model.fix_code(
             code=source,
             error=error_traceback,
-            context=context
+            context=context,
+            timeout_seconds=timeout_seconds,
         )
 
         new_function_def = self._extract_function_def_only(new_source)
