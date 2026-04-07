@@ -11,10 +11,10 @@ from bs4 import BeautifulSoup
 
 from pathlib import Path
 
-from settings import Settings
-from donbroke import Donbroke
-from models.gemini import Gemini
-from logging_config import LoggingConfig
+from don_broke.settings import Settings
+from don_broke.donbroke import Donbroke
+from don_broke.models.gemini import Gemini
+from don_broke.logging_config import LoggingConfig
 
 # Configure logging
 logger = LoggingConfig.get_logger(__name__)

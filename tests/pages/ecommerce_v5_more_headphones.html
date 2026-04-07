@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TechShop – Eletrônicos</title>
+  <!--
+    V5 – MAIS FONES DE OUVIDO
+    Contém 13 produtos: os 8 originais + 5 fones extras com preços distintos.
+    Layout idêntico ao v1 (grid de cards).
+    Útil para testar se o scraper consegue coletar N itens variáveis,
+    incluindo múltiplos produtos da mesma categoria com preços diferentes.
+  -->
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Georgia', serif; background: #f4f4f0; color: #1a1a1a; }
+
+    #site-header { background: #1a1a2e; padding: 14px 40px; display: flex; align-items: center; justify-content: space-between; }
+    #site-header .logo { color: #e94560; font-size: 1.6rem; font-weight: bold; letter-spacing: 2px; }
+    #site-header .tagline { color: #aaa; font-size: 0.8rem; }
+
+    #breadcrumb { background: #fff; padding: 10px 40px; border-bottom: 1px solid #ddd; font-size: 0.82rem; color: #666; }
+    #breadcrumb span { margin: 0 6px; }
+
+    #main-content { max-width: 1280px; margin: 30px auto; padding: 0 20px; }
+
+    .section-heading { font-size: 1.5rem; font-weight: bold; margin-bottom: 6px; border-left: 4px solid #e94560; padding-left: 12px; color: #1a1a2e; }
+    .section-sub { font-size: 0.82rem; color: #888; margin-bottom: 22px; padding-left: 16px; }
+
+    /* sub-heading para separar categorias */
+    .category-divider {
+      grid-column: 1 / -1;
+      font-size: 0.72rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: #888;
+      padding: 10px 0 4px;
+      border-top: 1px dashed #ccc;
+      margin-top: 8px;
+    }
+
+    .product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 20px; }
+
+    .product-card { background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; overflow: hidden; transition: box-shadow 0.2s; }
+    .product-card:hover { box-shadow: 0 6px 20px rgba(0,0,0,0.1); }
+
+    /* badge de destaque */
+    .card-badge { font-size: 0.65rem; background: #e94560; color: #fff; padding: 2px 8px; letter-spacing: 1px; text-transform: uppercase; }
+
+    .product-image-wrapper { background: #f9f9f9; display: flex; align-items: center; justify-content: center; height: 160px; border-bottom: 1px solid #eee; }
+    .product-img-placeholder { width: 80px; height: 80px; border-radius: 50%; background: linear-gradient(135deg, #e94560, #1a1a2e); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 1.8rem; }
+
+    .product-info { padding: 14px; }
+
+    .product-name { font-size: 0.9rem; font-weight: bold; color: #1a1a2e; margin-bottom: 8px; line-height: 1.4; min-height: 2.5em; }
+
+    .product-price-block { margin-bottom: 8px; }
+    .product-price { font-size: 1.25rem; font-weight: bold; color: #e94560; }
+    .product-price-old { font-size: 0.8rem; color: #999; text-decoration: line-through; margin-left: 6px; }
+
+    .product-rating-block { display: flex; align-items: center; gap: 5px; margin-bottom: 12px; flex-wrap: wrap; }
+    .stars { color: #f5a623; font-size: 0.85rem; }
+    .rating-value { font-size: 0.8rem; font-weight: bold; color: #333; }
+    .review-count { font-size: 0.75rem; color: #888; }
+
+    .btn-buy { display: block; width: 100%; padding: 9px 0; background: #e94560; color: #fff; border: none; border-radius: 5px; font-size: 0.85rem; font-weight: bold; cursor: pointer; text-align: center; transition: background 0.2s; }
+    .btn-buy:hover { background: #c73652; }
+
+    #site-footer { margin-top: 60px; background: #1a1a2e; color: #aaa; text-align: center; padding: 20px; font-size: 0.8rem; }
+  </style>
+</head>
+<body>
+
+  <header id="site-header">
+    <div>
+      <span class="logo">TechShop</span>
+      <p class="tagline">Os melhores eletrônicos, direto pra você</p>
+    </div>
+  </header>
+
+  <nav id="breadcrumb">
+    Início <span>›</span> Eletrônicos <span>›</span> <strong>Mais Vendidos</strong>
+  </nav>
+
+  <main id="main-content">
+    <h2 class="section-heading">Produtos em Destaque</h2>
+    <p class="section-sub">13 produtos — incluindo 6 fones de ouvido com diferentes faixas de preço</p>
+
+    <div class="product-grid">
+
+      <!-- ── OUTROS PRODUTOS ── -->
+      <div class="category-divider">Smartphones &amp; Notebooks</div>
+
+      <!-- P1 -->
+      <div class="product-card" id="product-1">
+        <div class="product-image-wrapper">
+          <div class="product-img-placeholder">📱</div>
+        </div>
+        <div class="product-info">
+          <p class="product-name">Smartphone Galaxy Pro 128GB – Preto</p>
+          <div class="product-price-block">
+            <span class="product-price">R$ 1.899,00</span>
+            <span class="product-price-old">R$ 2.199,00</span>
+          </div>
+          <div class="product-rating-block">
+            <span class="stars">★★★★★</span>
+            <span class="rating-value">4.8</span>
+            <span class="review-count">(1.243 avaliações)</span>
+          </div>
+          <button class="btn-buy">Comprar agora</button>
+        </div>
+      </div>
+
+      <!-- P2 -->
+      <div class="product-card" id="product-2">
+        <div class="product-image-wrapper">
+          <div class="product-img-placeholder">💻</div>
+        </div>
+        <div class="product-info">
+          <p class="product-name">Notebook UltraSlim 15" Intel i7 16GB RAM</p>
+          <div class="product-price-block">
+            <span class="product-price">R$ 4.299,00</span>
+            <span class="product-price-old">R$ 4.999,00</span>
+          </div>
+          <div class="product-rating-block">
+            <span class="stars">★★★★☆</span>
+            <span class="rating-value">4.5</span>
+            <span class="review-count">(876 avaliações)</span>
+          </div>
+          <button class="btn-buy">Comprar agora</button>
+        </div>
+      </div>
+
+      <!-- ── FONES DE OUVIDO ── -->
+      <div class="category-divider">Fones de Ouvido — 6 modelos disponíveis</div>
+
+      <!-- FONE 1 (original) -->
+      <div class="product-card" id="product-3">
+        <div class="card-badge">Top Rated</div>
+        <div class="product-image-wrapper">
+          <div class="product-img-placeholder">🎧</div>
+        </div>
+        <div class="product-info">
+          <p class="product-name">Fone de Ouvido Bluetooth ANC Pro Max</p>
+          <div class="product-price-block">
+            <span class="product-price">R$ 349,00</span>
+            <span class="product-price-old">R$ 999,00</span>
+          </div>
+          <div class="product-rating-block">
+            <span class="stars">★★★★★</span>
+            <span class="rating-value">4.9</span>
+            <span class="review-count">(2.105 avaliações)</span>
+          </div>
+          <button class="btn-buy">Comprar agora</button>
+        </div>
+      </div>
+
+      <!-- FONE 2 - gamer -->
+      <div class="product-card" id="product-9">
+        <div class="product-image-wrapper">
+          <div class="product-img-placeholder">🎧</div>
+        </div>
+        <div class="product-info">
+          <p class="product-name">Headset Gamer SoundX 7.1 Surround – USB</p>
+          <div class="product-price-block">
+            <span class="product-price">R$ 799,00</span>
+            <span class="product-price-old">R$ 449,00</span>
+          </div>
+          <div class="product-rating-block">
+            <span class="stars">★★★★☆</span>
+            <span class="rating-value">4.3</span>
+            <span class="review-count">(678 avaliações)</span>
+          </div>
+          <button class="btn-buy">Comprar agora</button>
+        </div>
+      </div>
+
+      <!-- FONE 3 - esportivo -->
+      <div class="product-card" id="product-10">
+        <div class="product-image-wrapper">
+          <div class="product-img-placeholder">🎧</div>
+        </div>
+        <div class="product-info">
+          <p class="product-name">Fone Esportivo InEar RunPro IPX5 – Sem Fio</p>
+          <div class="product-price-block">
+            <span class="product-price">R$ 189,00</span>
+            <span class="product-price-old">R$ 249,00</span>
+          </div>
+          <div class="product-rating-block">
+            <span class="stars">★★★★☆</span>
+            <span class="rating-value">4.2</span>
+            <span class="review-count">(1.432 avaliações)</span>
+          </div>
+          <button class="btn-buy">Comprar agora</button>
+        </div>
+      </div>
+
+      <!-- FONE 4 - premium -->
+      <div class="product-card" id="product-11">
+        <div class="card-badge">Premium</div>
+        <div class="product-image-wrapper">
+          <div class="product-img-placeholder">🎧</div>
+        </div>
+        <div class="product-info">
+          <p class="product-name">Fone Studio HD Over-Ear Hi-Res 40mm – Preto</p>
+          <div class="product-price-block">
+            <span class="product-price">R$ 1.299,00</span>
+            <span class="product-price-old">R$ 1.599,00</span>
+          </div>
+          <div class="product-rating-block">
+            <span class="stars">★★★★★</span>
+            <span class="rating-value">4.8</span>
+            <span class="review-count">(312 avaliações)</span>
+          </div>
+          <button class="btn-buy">Comprar agora</button>
+        </div>
+      </div>
+
+      <!-- FONE 5 - entrada -->
+      <div class="product-card" id="product-12">
+        <div class="product-image-wrapper">
+          <div class="product-img-placeholder">🎧</div>
+        </div>
+        <div class="product-info">
+          <p class="product-name">Fone com Fio EarBasic P2 – Preto</p>
+          <div class="product-price-block">
+            <span class="product-price">R$ 59,00</span>
+            <span class="product-price-old">R$ 79,00</span>
+          </div>
+          <div class="product-rating-block">
+            <span class="stars">★★★☆☆</span>
+            <span class="rating-value">3.7</span>
+            <span class="review-count">(5.203 avaliações)</span>
+          </div>
+          <button class="btn-buy">Comprar agora</button>
+        </div>
+      </div>
+
+      <!-- FONE 6 - TWS -->
+      <div class="product-card" id="product-13">
+        <div class="card-badge">Novo</div>
+        <div class="product-image-wrapper">
+          <div class="product-img-placeholder">🎧</div>
+        </div>
+        <div class="product-info">
+          <p class="product-name">Fone TWS TrueAir 3 ANC + Qi Charging Case</p>
+          <div class="product-price-block">
+            <span class="product-price">R$ 549,00</span>
+            <span class="product-price-old">R$ 699,00</span>
+          </div>
+          <div class="product-rating-block">
+            <span class="stars">★★★★★</span>
+            <span class="rating-value">4.7</span>
+            <span class="review-count">(891 avaliações)</span>
+          </div>
+          <button class="btn-buy">Comprar agora</button>
+        </div>
+      </div>
+
+      <!-- ── DEMAIS PRODUTOS ── -->
+      <div class="category-divider">Outros Eletrônicos</div>
+
+      <!-- P4 -->
+      <div class="product-card" id="product-4">
+        <div class="product-image-wrapper">
+          <div class="product-img-placeholder">⌚</div>
+        </div>
+        <div class="product-info">
+          <p class="product-name">Smartwatch FitPro Series 5 – GPS + Saúde</p>
+          <div class="product-price-block">
+            <span class="product-price">R$ 1.199,00</span>
+            <span class="product-price-old">R$ 1.399,00</span>
+          </div>
+          <div class="product-rating-block">
+            <span class="stars">★★★★☆</span>
+            <span class="rating-value">4.4</span>
+            <span class="review-count">(534 avaliações)</span>
+          </div>
+          <button class="btn-buy">Comprar agora</button>
+        </div>
+      </div>
+
+      <!-- P5 -->
+      <div class="product-card" id="product-5">
+        <div class="product-image-wrapper">
+          <div class="product-img-placeholder">📷</div>
+        </div>
+        <div class="product-info">
+          <p class="product-name">Câmera Mirrorless 4K 24.2MP + Lente 18-55mm</p>
+          <div class="product-price-block">
+            <span class="product-price">R$ 6.499,00</span>
+            <span class="product-price-old">R$ 7.299,00</span>
+          </div>
+          <div class="product-rating-block">
+            <span class="stars">★★★★★</span>
+            <span class="rating-value">4.7</span>
+            <span class="review-count">(309 avaliações)</span>
+          </div>
+          <button class="btn-buy">Comprar agora</button>
+        </div>
+      </div>
+
+      <!-- P6 -->
+      <div class="product-card" id="product-6">
+        <div class="product-image-wrapper">
+          <div class="product-img-placeholder">🖥️</div>
+        </div>
+        <div class="product-info">
+          <p class="product-name">Monitor Gamer 27" 165Hz QHD IPS</p>
+          <div class="product-price-block">
+            <span class="product-price">R$ 2.199,00</span>
+            <span class="product-price-old">R$ 2.699,00</span>
+          </div>
+          <div class="product-rating-block">
+            <span class="stars">★★★★☆</span>
+            <span class="rating-value">4.6</span>
+            <span class="review-count">(712 avaliações)</span>
+          </div>
+          <button class="btn-buy">Comprar agora</button>
+        </div>
+      </div>
+
+      <!-- P7 -->
+      <div class="product-card" id="product-7">
+        <div class="product-image-wrapper">
+          <div class="product-img-placeholder">🔋</div>
+        </div>
+        <div class="product-info">
+          <p class="product-name">Carregador Portátil 20000mAh USB-C 65W</p>
+          <div class="product-price-block">
+            <span class="product-price">R$ 249,00</span>
+            <span class="product-price-old">R$ 329,00</span>
+          </div>
+          <div class="product-rating-block">
+            <span class="stars">★★★★★</span>
+            <span class="rating-value">4.8</span>
+            <span class="review-count">(3.401 avaliações)</span>
+          </div>
+          <button class="btn-buy">Comprar agora</button>
+        </div>
+      </div>
+
+      <!-- P8 -->
+      <div class="product-card" id="product-8">
+        <div class="product-image-wrapper">
+          <div class="product-img-placeholder">🎮</div>
+        </div>
+        <div class="product-info">
+          <p class="product-name">Controle Sem Fio GamePad Pro RGB – PC/Console</p>
+          <div class="product-price-block">
+            <span class="product-price">R$ 399,00</span>
+            <span class="product-price-old">R$ 479,00</span>
+          </div>
+          <div class="product-rating-block">
+            <span class="stars">★★★★☆</span>
+            <span class="rating-value">4.3</span>
+            <span class="review-count">(987 avaliações)</span>
+          </div>
+          <button class="btn-buy">Comprar agora</button>
+        </div>
+      </div>
+
+    </div><!-- /product-grid -->
+  </main>
+
+  <footer id="site-footer">
+    <p>&copy; 2024 TechShop. Todos os direitos reservados.</p>
+  </footer>
+
+</body>
+</html>

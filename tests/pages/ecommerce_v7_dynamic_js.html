@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TechShop – Eletrônicos</title>
+  <!--
+    V7 – RENDERIZAÇÃO DINÂMICA VIA JAVASCRIPT
+    Todo o conteúdo dos produtos é gerado pelo JS em runtime.
+    O HTML inicial é apenas um shell vazio com um #app-root.
+
+    Casos de teste cobertos:
+    - Scrapers que apenas fazem requests HTTP verão HTML vazio (sem produtos).
+    - Scrapers com headless browser (Playwright/Selenium) conseguem os dados.
+    - Os dados estão em um objeto JS (window.__STORE_DATA__) simulando uma SPA real.
+    - Há um atraso simulado de 300ms antes do render (simula fetch de API).
+    - O noscript mostra mensagem de fallback.
+  -->
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Georgia', serif; background: #f4f4f0; color: #1a1a1a; }
+
+    #site-header { background: #1a1a2e; padding: 14px 40px; display: flex; align-items: center; justify-content: space-between; }
+    #site-header .logo { color: #e94560; font-size: 1.6rem; font-weight: bold; letter-spacing: 2px; }
+    #site-header .tagline { color: #aaa; font-size: 0.8rem; }
+
+    #breadcrumb { background: #fff; padding: 10px 40px; border-bottom: 1px solid #ddd; font-size: 0.82rem; color: #666; }
+    #breadcrumb span { margin: 0 6px; }
+
+    /* ── App root ── */
+    #app-root {
+      max-width: 1200px;
+      margin: 30px auto;
+      padding: 0 20px;
+    }
+
+    /* Loading skeleton */
+    .loading-state {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 20px 0;
+    }
+    .skeleton-title {
+      width: 260px;
+      height: 28px;
+      background: linear-gradient(90deg, #e0e0e0 25%, #f0f0f0 50%, #e0e0e0 75%);
+      background-size: 400% 100%;
+      animation: shimmer 1.2s infinite;
+      border-radius: 4px;
+    }
+    .skeleton-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 24px;
+      margin-top: 12px;
+    }
+    .skeleton-card {
+      height: 320px;
+      background: linear-gradient(90deg, #e0e0e0 25%, #f0f0f0 50%, #e0e0e0 75%);
+      background-size: 400% 100%;
+      animation: shimmer 1.2s infinite;
+      border-radius: 8px;
+    }
+    .skeleton-card:nth-child(2) { animation-delay: 0.1s; }
+    .skeleton-card:nth-child(3) { animation-delay: 0.2s; }
+    .skeleton-card:nth-child(4) { animation-delay: 0.3s; }
+
+    @keyframes shimmer {
+      0%   { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    /* ── Generated product styles ── */
+    .section-heading { font-size: 1.5rem; font-weight: bold; margin-bottom: 20px; border-left: 4px solid #e94560; padding-left: 12px; color: #1a1a2e; }
+    .product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 24px; }
+
+    .product-card { background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; overflow: hidden; transition: box-shadow 0.2s; }
+    .product-card:hover { box-shadow: 0 6px 20px rgba(0,0,0,0.1); }
+
+    .product-image-wrapper { background: #f9f9f9; display: flex; align-items: center; justify-content: center; height: 180px; border-bottom: 1px solid #eee; }
+    .product-img-placeholder { width: 90px; height: 90px; border-radius: 50%; background: linear-gradient(135deg, #e94560, #1a1a2e); display: flex; align-items: center; justify-content: center; font-size: 2rem; }
+
+    .product-info { padding: 16px; }
+    .product-name { font-size: 0.97rem; font-weight: bold; color: #1a1a2e; margin-bottom: 8px; line-height: 1.4; min-height: 2.7em; }
+
+    .product-price-block { margin-bottom: 10px; }
+    .product-price { font-size: 1.3rem; font-weight: bold; color: #e94560; }
+    .product-price-old { font-size: 0.82rem; color: #999; text-decoration: line-through; margin-left: 6px; }
+
+    .product-rating-block { display: flex; align-items: center; gap: 6px; margin-bottom: 14px; }
+    .stars { color: #f5a623; font-size: 0.9rem; letter-spacing: 1px; }
+    .rating-value { font-size: 0.82rem; font-weight: bold; color: #333; }
+    .review-count { font-size: 0.78rem; color: #888; }
+
+    .btn-buy { display: block; width: 100%; padding: 10px 0; background: #e94560; color: #fff; border: none; border-radius: 5px; font-size: 0.9rem; font-weight: bold; cursor: pointer; text-align: center; transition: background 0.2s; }
+    .btn-buy:hover { background: #c73652; }
+
+    /* noscript banner */
+    .noscript-warn { background: #fff3cd; border: 1px solid #ffc107; padding: 16px 24px; margin: 20px; border-radius: 6px; font-size: 0.9rem; color: #856404; }
+
+    #site-footer { margin-top: 60px; background: #1a1a2e; color: #aaa; text-align: center; padding: 20px; font-size: 0.8rem; }
+  </style>
+</head>
+<body>
+
+  <header id="site-header">
+    <div>
+      <span class="logo">TechShop</span>
+      <p class="tagline">Os melhores eletrônicos, direto pra você</p>
+    </div>
+  </header>
+
+  <nav id="breadcrumb">
+    Início <span>›</span> Eletrônicos <span>›</span> <strong>Mais Vendidos</strong>
+  </nav>
+
+  <noscript>
+    <div class="noscript-warn">
+      ⚠️ Esta página requer JavaScript para exibir os produtos. Por favor, habilite o JavaScript no seu navegador.
+    </div>
+  </noscript>
+
+  <!-- Shell completamente vazio — scrapers sem JS execution verão apenas isso -->
+  <main id="app-root">
+    <!-- Os produtos são injetados aqui pelo JavaScript -->
+    <div class="loading-state" id="loading-skeleton">
+      <div class="skeleton-title"></div>
+      <div class="skeleton-grid">
+        <div class="skeleton-card"></div>
+        <div class="skeleton-card"></div>
+        <div class="skeleton-card"></div>
+        <div class="skeleton-card"></div>
+      </div>
+    </div>
+  </main>
+
+  <footer id="site-footer">
+    <p>&copy; 2024 TechShop. Todos os direitos reservados.</p>
+  </footer>
+
+  <script>
+    // ── DATA SOURCE ──────────────────────────────────────────────────────────
+    // Simula o payload que viria de uma API REST (ex: /api/products?category=featured)
+    // Em scrapers reais, esse objeto costuma ser injetado como __NEXT_DATA__,
+    // window.__STORE__, window.initialState, etc.
+    window.__STORE_DATA__ = {
+      meta: {
+        total: 8,
+        category: "Eletrônicos",
+        page: 1
+      },
+      products: [
+        {
+          id: 1,
+          emoji: "📱",
+          name: "Smartphone Galaxy Pro 128GB – Preto",
+          price: "R$ 1.899,00",
+          priceOld: "R$ 2.199,00",
+          stars: "★★★★★",
+          rating: "4.8",
+          reviews: "1.243 avaliações"
+        },
+        {
+          id: 2,
+          emoji: "💻",
+          name: "Notebook UltraSlim 15\" Intel i7 16GB RAM",
+          price: "R$ 4.299,00",
+          priceOld: "R$ 4.999,00",
+          stars: "★★★★☆",
+          rating: "4.5",
+          reviews: "876 avaliações"
+        },
+        {
+          id: 3,
+          emoji: "🎧",
+          name: "Fone de Ouvido Bluetooth ANC Pro Max",
+          price: "R$ 799,00",
+          priceOld: "R$ 999,00",
+          stars: "★★★★★",
+          rating: "4.9",
+          reviews: "2.105 avaliações"
+        },
+        {
+          id: 4,
+          emoji: "⌚",
+          name: "Smartwatch FitPro Series 5 – GPS + Saúde",
+          price: "R$ 1.199,00",
+          priceOld: "R$ 1.399,00",
+          stars: "★★★★☆",
+          rating: "4.4",
+          reviews: "534 avaliações"
+        },
+        {
+          id: 5,
+          emoji: "📷",
+          name: "Câmera Mirrorless 4K 24.2MP + Lente 18-55mm",
+          price: "R$ 6.499,00",
+          priceOld: "R$ 7.299,00",
+          stars: "★★★★★",
+          rating: "4.7",
+          reviews: "309 avaliações"
+        },
+        {
+          id: 6,
+          emoji: "🖥️",
+          name: "Monitor Gamer 27\" 165Hz QHD IPS",
+          price: "R$ 2.199,00",
+          priceOld: "R$ 2.699,00",
+          stars: "★★★★☆",
+          rating: "4.6",
+          reviews: "712 avaliações"
+        },
+        {
+          id: 7,
+          emoji: "🔋",
+          name: "Carregador Portátil 20000mAh USB-C 65W",
+          price: "R$ 249,00",
+          priceOld: "R$ 329,00",
+          stars: "★★★★★",
+          rating: "4.8",
+          reviews: "3.401 avaliações"
+        },
+        {
+          id: 8,
+          emoji: "🎮",
+          name: "Controle Sem Fio GamePad Pro RGB – PC/Console",
+          price: "R$ 399,00",
+          priceOld: "R$ 479,00",
+          stars: "★★★★☆",
+          rating: "4.3",
+          reviews: "987 avaliações"
+        }
+      ]
+    };
+
+    // ── RENDER FUNCTION ──────────────────────────────────────────────────────
+    function renderStars(stars) {
+      return stars; // já é string de estrelas unicode
+    }
+
+    function createProductCard(product) {
+      const card = document.createElement('div');
+      card.className = 'product-card';
+      card.id = 'product-' + product.id;
+      card.setAttribute('data-product-id', product.id);
+
+      card.innerHTML = `
+        <div class="product-image-wrapper">
+          <div class="product-img-placeholder">${product.emoji}</div>
+        </div>
+        <div class="product-info">
+          <p class="product-name">${product.name}</p>
+          <div class="product-price-block">
+            <span class="product-price">${product.price}</span>
+            <span class="product-price-old">${product.priceOld}</span>
+          </div>
+          <div class="product-rating-block">
+            <span class="stars">${product.stars}</span>
+            <span class="rating-value">${product.rating}</span>
+            <span class="review-count">(${product.reviews})</span>
+          </div>
+          <button class="btn-buy">Comprar agora</button>
+        </div>
+      `;
+
+      return card;
+    }
+
+    function renderCatalog(data) {
+      const root = document.getElementById('app-root');
+
+      // Remove skeleton
+      const skeleton = document.getElementById('loading-skeleton');
+      if (skeleton) skeleton.remove();
+
+      // Título
+      const heading = document.createElement('h2');
+      heading.className = 'section-heading';
+      heading.textContent = 'Produtos em Destaque';
+
+      // Grid
+      const grid = document.createElement('div');
+      grid.className = 'product-grid';
+      grid.id = 'product-grid';
+
+      data.products.forEach(function(product) {
+        grid.appendChild(createProductCard(product));
+      });
+
+      root.appendChild(heading);
+      root.appendChild(grid);
+    }
+
+    // ── SIMULATED ASYNC LOAD ─────────────────────────────────────────────────
+    // Simula latência de resposta de API (300ms).
+    // Scrapers com headless browser precisam esperar o DOM estar populado.
+    // Estratégia recomendada: waitForSelector('.product-card') ou similar.
+    setTimeout(function() {
+      renderCatalog(window.__STORE_DATA__);
+    }, 300);
+  </script>
+
+</body>
+</html>

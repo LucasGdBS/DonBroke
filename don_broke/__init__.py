@@ -5,8 +5,8 @@ failing functions using AI models, particularly useful for web scraping
 and data extraction tasks.
 
 Example:
-    >>> from donbroke import Donbroke
-    >>> from models.gemini import Gemini
+    >>> from don_broke.donbroke import Donbroke
+    >>> from don_broke.models.gemini import Gemini
     >>> 
     >>> # Setup AI model
     >>> gemini = Gemini(api_key="your_key")
@@ -20,6 +20,8 @@ Example:
 
 from .donbroke import Donbroke
 from .settings import Settings
+from .models.gemini import Gemini
+__all__ = ["Donbroke", "Settings", "Gemini"]
 
 __version__ = "0.1.0"
 __author__ = "LucasGdBs"
