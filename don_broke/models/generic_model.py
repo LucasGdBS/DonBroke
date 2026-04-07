@@ -31,17 +31,22 @@ class GenericModel(ABC):
         """The underlying model instance. Must be implemented by subclasses."""
         pass
 
-    def generate_response(self, prompt: str) -> str:
+    def generate_response(self, prompt: str, timeout_seconds: Optional[float] = None) -> str:
         """Generate a response from the AI model.
         
         Args:
             prompt: The user prompt to send to the model
+            timeout_seconds: Optional request timeout in seconds
             
         Returns:
             The model's response as a string
         """
         messages = self._prepare_messages(prompt)
-        response = self.model.invoke(messages)
+        invoke_kwargs = {}
+        if timeout_seconds is not None:
+            invoke_kwargs["timeout"] = timeout_seconds
+
+        response = self.model.invoke(messages, **invoke_kwargs)
         return self._extract_response_content(response)
     
     def _prepare_messages(self, prompt: str) -> List[BaseMessage]:
@@ -80,19 +85,26 @@ class GenericModel(ABC):
             return response.content
         return str(response)
 
-    def fix_code(self, code: str, error: str, context: str) -> str:
+    def fix_code(
+        self,
+        code: str,
+        error: str,
+        context: str,
+        timeout_seconds: Optional[float] = None,
+    ) -> str:
         """Fix failing code using the AI model.
         
         Args:
             code: The failing function source code
             error: The error traceback/message
             context: Additional context (e.g., HTML soup)
+            timeout_seconds: Optional request timeout in seconds
             
         Returns:
             Fixed code from the model
         """
         prompt = self._build_fix_prompt(code, error, context)
-        return self.generate_response(prompt)
+        return self.generate_response(prompt, timeout_seconds=timeout_seconds)
     
     def _build_fix_prompt(self, code: str, error: str, context: str) -> str:
         """Build the prompt for code fixing.

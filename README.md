@@ -141,21 +141,23 @@ uv pip install -e .  # Instala o pacote localmente
 
 ```yaml
 don_broke/
-├── donbroke.py          # Decorator principal
-├── exceptions.py        # Excecoes customizadas
-├── logging_config.py    # Configuração de logging
-├── settings.py          # Configurações e env vars
-├── models/
-│   ├── gemini.py        # Implementação do modelo Gemini
-│   └── generic_model.py # Interface base para modelos
-├── examples             # Exemplos de uso
-│  └── example.py        # Exemplo pratico
+├── donbroke.py             # Decorator principal
+├── exceptions.py           # Excecoes customizadas
+├── logging_config.py       # Configuração de logging
+├── settings.py             # Configurações e env vars
+├── models/ 
+│   ├── gemini.py           # Implementação do modelo Gemini
+│   └── generic_model.py    # Interface base para modelos
+├── examples                # Exemplos de uso
+│  └── example.py           # Exemplo pratico
 ├── prompts/
 │   └── scraping_prompt.md  # Prompt template para scraping
 ├── makefile                # Comandos para facilitar setup
 ├── tests/
-│   ├── pages/              # Testes unitários para o DonBroke
-│   └── test.py             # Teste de stress com uma página volatil
+    ├── pages/              # Páginas de teste para simular diferentes layouts
+    ├── conftest.py         # Fixtures para os testes
+    └── test_cases.py       # Casos de teste para validação do DonBroke
+
 ```
 
 ## 🎯 Recursos Avançados

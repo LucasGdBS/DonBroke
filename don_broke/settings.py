@@ -23,6 +23,7 @@ class Settings:
         # Add other configuration options here as needed
         self.DEBUG: bool = env('DEBUG', cast=bool, default=False)
         self.MAX_RETRIES: int = env('MAX_RETRIES', cast=int, default=5)
+        self.FIX_TIMEOUT_SECONDS: float = env('FIX_TIMEOUT_SECONDS', cast=float, default=30.0)
     
     def _validate_config(self) -> None:
         """Validate that required configuration is present."""
