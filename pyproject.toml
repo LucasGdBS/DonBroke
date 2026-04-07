@@ -9,9 +9,13 @@ dependencies = [
     "langchain>=1.2.10",
     "langchain-google-genai>=4.2.1",
     "loguru>=0.7.3",
+    "pytest>=9.0.2",
     "python-decouple>=3.8",
     "requests>=2.32.5",
 ]
 
 [tool.setuptools.packages.find]
 include = ["don_broke*"]
+
+[tool.pytest.ini_options]
+addopts = "-s -vv"
